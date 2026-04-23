@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Social Boost - ระบบสั่งซื้ออัตโนมัติ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold-gradient: linear-gradient(135deg, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C);
+            --line-green: #06C755;
+            --pink-neon: #FF1053;
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --text-main: #3E0C1C;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: linear-gradient(-45deg, #FFA6C9, #FFD1E1, #FFC0CB, #FF8DA1);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* แถบแจ้งเตือนด้านบนสุด (Urgency Banner) */
+        .top-alert {
+            background: var(--text-main);
+            color: white;
+            text-align: center;
+            padding: 8px 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .top-alert span { color: #FCF6BA; font-weight: 700; }
+
+        /* แสงพื้นหลัง */
+        .glow-orb { position: fixed; border-radius: 50%; filter: blur(60px); z-index: -1; }
+        .orb-1 { width: 350px; height: 350px; background: rgba(255, 255, 255, 0.8); top: -50px; left: -50px; }
+        .orb-2 { width: 450px; height: 450px; background: rgba(251, 245, 183, 0.6); bottom: -100px; right: -50px; }
+
+        .container { max-width: 750px; margin: 0 auto; padding: 30px 20px 100px 20px; }
+
+        /* Header */
+        header { text-align: center; margin-bottom: 35px; animation: fadeInDown 0.8s ease; }
+        header h1 {
+            font-size: 2.8rem; font-weight: 800; margin: 0;
+            background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-transform: uppercase; letter-spacing: 2px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+        header p {
+            display: inline-block; background: #FFF; color: var(--pink-neon); font-weight: 600;
+            padding: 5px 20px; border-radius: 50px; margin-top: 10px; box-shadow: 0 4px 15px rgba(255, 16, 83, 0.2);
+        }
+
+        /* บอร์ดสถิติ */
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 35px; }
+        .stat-box {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,240,245,0.85));
+            border: 2px solid #FFF; border-radius: 15px; padding: 15px 10px; text-align: center;
+            box-shadow: 0 8px 20px rgba(255, 16, 83, 0.15); transition: transform 0.3s;
+        }
+        .stat-box:hover { transform: translateY(-3px); }
+        .stat-number { font-size: 1.8rem; font-weight: 800; margin: 5px 0; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat-label { font-size: 0.95rem; color: #555; font-weight: 600; }
+
+        /* Glassmorphism Section */
+        .category-section {
+            background: var(--glass-bg); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1.5px solid var(--glass-border); border-radius: 20px; padding: 25px; margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        .sec-title {
+            font-size: 1.5rem; font-weight: 700; display: flex; align-items: center;
+            margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px dashed rgba(255, 16, 83, 0.2);
+        }
+        .sec-title img { width: 30px; margin-right: 12px; }
+
+        /* Package Items */
+        .pkg-item {
+            background: rgba(255, 255, 255, 0.85); border-radius: 12px; padding: 15px; margin-bottom: 12px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03); transition: all 0.2s; border: 1px solid transparent;
+        }
+        .pkg-item:hover { background: #FFF; border-color: #FFD1E1; transform: scale(1.01); }
+        .pkg-info { flex: 1; }
+        .pkg-name { font-weight: 600; font-size: 1.1rem; color: var(--text-main); }
+        .pkg-desc { font-size: 0.85rem; color: #666; margin-top: 2px; }
+        .pkg-price-btn { text-align: right; }
+        .pkg-price { display: block; font-weight: 700; color: var(--pink-neon); font-size: 1.2rem; margin-bottom: 5px; }
+        .btn-select {
+            background: var(--gold-gradient); color: #000; border: none; padding: 6px 15px; border-radius: 20px;
+            font-family: 'Kanit', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* FAQ Section (คำถามที่พบบ่อย) */
+        .faq-item {
+            background: rgba(255, 255, 255, 0.85); border-radius: 12px; margin-bottom: 10px;
+            overflow: hidden; border: 1px solid rgba(255,255,255,0.9);
+        }
+        .faq-item summary {
+            padding: 15px; font-weight: 600; color: var(--text-main); cursor: pointer;
+            list-style: none; display: flex; justify-content: space-between; align-items: center;
+        }
+        .faq-item summary::-webkit-details-marker { display: none; }
+        .faq-item summary::after { content: '+'; font-size: 1.5rem; color: var(--pink-neon); font-weight: 300; transition: transform 0.3s;}
+        .faq-item[open] summary::after { transform: rotate(45deg); }
+        .faq-item p { padding: 0 15px 15px 15px; color: #555; font-size: 0.95rem; line-height: 1.5; margin: 0;}
+
+        /* Modal ใบเสร็จ */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(5px);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .receipt-card {
+            background: #FFF; width: 90%; max-width: 380px; border-radius: 16px; padding: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2); transform: translateY(20px); transition: all 0.4s;
+            position: relative; border-top: 8px solid var(--pink-neon);
+        }
+        .modal-overlay.active .receipt-card { transform: translateY(0); }
+        .btn-close { position: absolute; top: 10px; right: 15px; background: none; border: none; font-size: 1.5rem; color: #aaa; cursor: pointer; }
+        .receipt-header { text-align: center; margin-bottom: 20px; }
+        .receipt-header h3 { color: var(--text-main); font-weight: 700; font-size: 1.4rem; }
+        .receipt-header p { color: var(--pink-neon); font-size: 0.9rem; font-weight: 500; }
+        .dashed-line { border-top: 2px dashed #E0D8DB; margin: 15px 0; }
+        .detail-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 1rem; }
+        .detail-label { color: #666; }
+        .detail-value { font-weight: 600; color: var(--text-main); text-align: right; }
+        .total-row { display: flex; justify-content: space-between; align-items: center; font-size: 1.4rem; font-weight: 700; color: var(--pink-neon); margin-top: 15px; }
+        .instruction { background: #FFF0F5; padding: 12px; border-radius: 8px; text-align: center; font-size: 0.9rem; color: var(--text-main); margin-bottom: 20px; border: 1px dashed #FFD1E1; }
+        .btn-confirm {
+            display: block; width: 100%; background: var(--line-green); color: white; text-align: center;
+            padding: 14px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 1.1rem; box-shadow: 0 5px 15px rgba(6, 199, 85, 0.3);
+        }
+
+        /* Floating LINE */
+        .floating-line {
+            position: fixed; bottom: 20px; right: 20px; background: var(--line-green); color: white;
+            text-decoration: none; padding: 12px 20px; border-radius: 50px; font-size: 1.1rem; font-weight: 600;
+            box-shadow: 0 10px 25px rgba(6, 199, 85, 0.5); display: flex; align-items: center; z-index: 900; border: 2px solid white;
+        }
+        .floating-line img { width: 24px; margin-right: 8px; filter: brightness(0) invert(1); }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="top-alert">
+        🔥 อัปเดตคิวงานระบบอัตโนมัติ: ตอนนี้ <span>ว่างอีกเพียง 8 คิว</span> รีบจองเลย!
+    </div>
+
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <div class="container">
+        <header>
+            <h1>PREMIUM BOOST</h1>
+            <p>🌟 บริการเพิ่มยอดขายอันดับ 1 🌟</p>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-box"><div class="stat-label">ยอดสั่งซื้อสำเร็จ (บิล)</div><div class="stat-number counter" data-target="45892">0</div></div>
+            <div class="stat-box"><div class="stat-label">ลูกค้าที่ใช้บริการ</div><div class="stat-number counter" data-target="8450">0</div></div>
+        </div>
+
+        <div class="category-section">
+            <div class="sec-title"><img src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg" alt="IG"> INSTAGRAM</div>
+            <div class="pkg-item">
+                <div class="pkg-info"><div class="pkg-name">เพิ่มผู้ติดตาม (100 ฟอล)</div><div class="pkg-desc">ปลอดภัย ไม่ใช้รหัสผ่าน</div></div>
+                <div class="pkg-price-btn"><span class="pkg-price">19 ฿</span><button class="btn-select" onclick="openModal('Instagram', 'เพิ่มผู้ติดตาม 100 ฟอล', '19')">เลือกแพ็กเกจ</button></div>
+            </div>
+            <div class="pkg-item">
+                <div class="pkg-info"><div class="pkg-name">เพิ่มผู้ติดตาม (1,000 ฟอล)</div><div class="pkg-desc">🔥 แพ็กเกจขายดีสุดคุ้ม</div></div>
+                <div class="pkg-price-btn"><span class="pkg-price">89 ฿</span><button class="btn-select" onclick="openModal('Instagram', 'เพิ่มผู้ติดตาม 1,000 ฟอล', '89')">เลือกแพ็กเกจ</button></div>
+            </div>
+            <div class="pkg-item">
+                <div class="pkg-info"><div class="pkg-name">ไลก์โพสต์ / คลิป Reels (1,000 ไลก์)</div><div class="pkg-desc">เพิ่มความน่าเชื่อถือให้ร้าน</div></div>
+                <div class="pkg-price-btn"><span class="pkg-price">69 ฿</span><button class="btn-select" onclick="openModal('Instagram', 'เพิ่มไลก์โพสต์/Reels 1,000 ไลก์', '69')">เลือกแพ็กเกจ</button></div>
+            </div>
+            <div class="pkg-item">
+                <div class="pkg-info"><div class="pkg-name">ยอดวิว Reels (10,000 วิว)</div><div class="pkg-desc">ดันคลิปให้ปัง เปิดการมองเห็น</div></div>
+                <div class="pkg-price-btn"><span class="pkg-price">49 ฿</span><button class="btn-select" onclick="openModal('Instagram', 'ยอดวิว Reels 10,000 วิว', '49')">เลือกแพ็กเกจ</button></div>
+            </div>
+        </div>
+
+        <div class="category-section">
+            <div class="sec-title"><img src="https://upload.wikimedia.org/wikipedia/commons/5/51/Facebook_f_logo_%282019%29.svg" alt="FB"> FACEBOOK <span style="font-size: 0.8rem; background: #E74C3C; color: white; padding: 2px 8px; border-radius: 10px; margin-left: 10px;">งานคนไทย🇹🇭</span></div>
+            <div class="pkg-item">
+                <div class="pkg-info"><div class="pkg-name">ผู้ติดตาม เพจ/เฟซส่วนตัว (1,000 ฟอล)</div><div class="pkg-desc">งานพรีเมียม ปลอดภัย</div></div>
+                <div class="pkg-price-btn"><span class="pkg-price">79 ฿</span><button class="btn-select" onclick="openModal('Facebook', 'ผู้ติดตาม เพจ/เฟซส่วนตัว 1,000 ฟอล', '79')">เลือกแพ็กเกจ</button></div>
+            </div>
+            <div class="pkg-item">
+                <div class="pkg-info"><div class="pkg-name">ไลก์/หัวใจ/ว้าว (100 รีแอค)</div><div class="pkg-desc">คนไทยมีตัวตน เนียน 100%</div></div>
+                <div class="pkg-price-btn"><span class="pkg-price">129 ฿</span><button class="btn-select" onclick="openModal('Facebook', 'ไลก์/หัวใจ/ว้าว คนไทย 100 รีแอค', '129')">เลือกแพ็กเกจ</button></div>
+            </div>
+        </div>
+
+        <div class="category-section">
+            <div class="sec-title"><img src="https://upload.wikimedia.org/wikipedia/en/a/a9/TikTok_logo.svg" alt="TT" style="filter: grayscale(100%);"> TIKTOK</div>
+            <div class="pkg-item">
+                <div class="pkg-info"><div class="pkg-name">ยอดวิวคลิป (10,000 วิว)</div><div class="pkg-desc">คิวระบบรัน 1-35 ชม.</div></div>
+                <div class="pkg-price-btn"><span class="pkg-price">89 ฿</span><button class="btn-select" onclick="openModal('TikTok', 'ยอดวิวคลิป 10,000 วิว', '89')">เลือกแพ็กเกจ</button></div>
+            </div>
+        </div>
+
+        <div class="category-section" style="border-color: #FBF5B7;">
+            <div class="sec-title">💡 คำถามที่พบบ่อย (FAQ)</div>
+            <details class="faq-item">
+                <summary>ต้องใช้รหัสผ่าน (Password) ไหม?</summary>
+                <p><b>ไม่ใช้เด็ดขาดครับ!</b> ทางร้านใช้เพียงแค่ "ลิ้งก์ของโพสต์" หรือ "ชื่อผู้ใช้งาน (Username)" เท่านั้น ปลอดภัยต่อบัญชีของคุณ 100% แน่นอนครับ</p>
+            </details>
+            <details class="faq-item">
+                <summary>ยอดจะลดไหม บัญชีจะปลิวหรือเปล่า?</summary>
+                <p>งานของเราเป็นระบบคุณภาพสูง มีการรับประกันยอดลด บัญชีปลอดภัยไม่เสี่ยงโดนแบน เพราะเราทำตามกฎของแพลตฟอร์มครับ</p>
+            </details>
+            <details class="faq-item">
+                <summary>ใช้เวลาดำเนินการนานแค่ไหน?</summary>
+                <p>ส่วนใหญ่ระบบจะเริ่มทำงานอัตโนมัติภายใน 5-30 นาที หลังจากการชำระเงินเสร็จสิ้นครับ (ยกเว้นบางแพ็กเกจที่ระบุเวลาไว้ชัดเจน)</p>
+            </details>
+        </div>
+
+    </div>
+
+    <div class="modal-overlay" id="orderModal">
+        <div class="receipt-card">
+            <button class="btn-close" onclick="closeModal()">&times;</button>
+            <div class="receipt-header"><h3>ORDER SUMMARY</h3><p>ใบเตรียมสั่งซื้อแพ็กเกจ</p></div>
+            <div class="dashed-line"></div>
+            <div class="detail-row"><span class="detail-label">แพลตฟอร์ม</span><span class="detail-value" id="m-platform">-</span></div>
+            <div class="detail-row"><span class="detail-label">แพ็กเกจ</span><span class="detail-value" id="m-package" style="color: var(--pink-neon);">-</span></div>
+            <div class="detail-row" style="margin-top: 10px;"><span class="detail-label">สถานะ</span><span class="detail-value" style="color: #06C755;">พร้อมรับคิวงาน</span></div>
+            <div class="dashed-line"></div>
+            <div class="total-row"><span>ยอดชำระ</span><span id="m-price">0 ฿</span></div>
+            <div class="dashed-line"></div>
+            <div class="instruction"><b>1. แคปหน้าจอนี้</b> เพื่อยืนยันรายการ<br>2. กดปุ่มด้านล่าง ส่งรูปให้แอดมินทาง LINE</div>
+            <a href="https://lin.ee/pR2qsBb" target="_blank" class="btn-confirm">💬 ยืนยันสั่งซื้อผ่าน LINE</a>
+        </div>
+    </div>
+
+    <a href="https://lin.ee/pR2qsBb" target="_blank" class="floating-line">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/4/41/LINE_logo.svg" alt="LINE"> ทักแชทด่วน
+    </a>
+
+    <script>
+        // ระบบตัวเลขวิ่ง
+        const counters = document.querySelectorAll('.counter');
+        counters.forEach(counter => {
+            const updateCount = () => {
+                const target = +counter.getAttribute('data-target');
+                const count = +counter.innerText.replace(/,/g, '').replace('+', '');
+                const inc = target / 100;
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + inc).toLocaleString();
+                    setTimeout(updateCount, 25);
+                } else {
+                    counter.innerText = target.toLocaleString() + "+";
+                }
+            };
+            updateCount();
+        });
+
+        // ระบบ Modal ใบสั่งซื้อ
+        function openModal(platform, packageName, price) {
+            document.getElementById('m-platform').innerText = platform;
+            document.getElementById('m-package').innerText = packageName;
+            document.getElementById('m-price').innerText = price + ' ฿';
+            document.getElementById('orderModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('orderModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        document.getElementById('orderModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+</body>
+</html>
